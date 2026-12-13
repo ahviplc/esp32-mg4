@@ -21,10 +21,10 @@ MG4 车机的应用商店在下载应用时，请求改由一块 ESP32-S3 本地
 
 ## 二、下载固件
 
-**esp32-mg4-full.bin**（约 1.1MB，单文件镜像）
+**esp32-mg4-full.bin**（约 1.2MB，单文件镜像）
 
 ```
-https://git.foresh.com/kicer/esp32-mg4/releases/download/v0.15/esp32-mg4-full.bin
+https://git.foresh.com/kicer/esp32-mg4/releases/download/v0.20/esp32-mg4-full.bin
 ```
 
 完整发布页：https://git.foresh.com/kicer/esp32-mg4/releases
@@ -74,7 +74,7 @@ esptool -c esp32s3 -p /dev/cu.usbmodem* -b 460800 \
 
 1. ESP32 上电，等待约 5 秒，Wi-Fi 列表中出现 **`MG4-AP`**
 2. 车机连接 `MG4-AP`，密码 **`mg4inject`**
-3. 打开应用商店，首页第一项就是 **悬浮仪表盘**（`ov.dash` 2.0.3，141K），点击安装
+3. 打开应用商店，首页第一项就是 **悬浮仪表盘**（`ov.dash` 2.0.6，153K），点击安装
 
 4. 装完断开 `MG4-AP`，连回正常网络即可使用
 
