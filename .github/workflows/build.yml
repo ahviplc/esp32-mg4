@@ -78,8 +78,9 @@ jobs:
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
           name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('build-{0}', github.run_number) }}
-          prerelease: true
-          make_latest: false
+          # v0.x 都是正式版；带连字符的（v0.18-c3 之类）按预发布处理
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          make_latest: ${{ !contains(github.ref_name, '-') }}
           body: |
             commit: ${{ github.sha }}
             run: ${{ github.run_number }}
