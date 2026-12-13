@@ -69,9 +69,12 @@ jobs:
       - name: Checksums
         shell: bash
         run: |
-          (cd dist  && sha256sum *.bin > SHA256SUMS && cat SHA256SUMS)
-          (cd dist4  && sha256sum *.bin > SHA256SUMS && cat SHA256SUMS)
-          (cd dist-c3 && sha256sum *.bin > SHA256SUMS && cat SHA256SUMS)
+          # 三个变体的分体 bin 同名，上传到同一个 release 会互相覆盖，
+          # 所以 release 附件只放三个 full 镜像，校验和合并成一份
+          sha256sum dist/esp32-mg4-full.bin \
+                    dist4/esp32-mg4-full-4mb.bin \
+                    dist-c3/esp32-mg4-full-c3.bin > dist/SHA256SUMS
+          cat dist/SHA256SUMS
 
       - name: Release
         uses: softprops/action-gh-release@v2
@@ -90,9 +93,10 @@ jobs:
             - esp32-mg4-full-4mb.bin  4MB Flash 板（N4R2，Quad PSRAM）
             - esp32-mg4-full-c3.bin   ESP32-C3 板（4MB Flash，无 PSRAM）
           files: |
-            dist/*
-            dist4/*
-            dist-c3/*
+            dist/esp32-mg4-full.bin
+            dist4/esp32-mg4-full-4mb.bin
+            dist-c3/esp32-mg4-full-c3.bin
+            dist/SHA256SUMS
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
