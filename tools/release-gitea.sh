@@ -33,8 +33,23 @@ for r in json.load(sys.stdin):
 " 2>/dev/null)
 
 if [ -z "$RID" ]; then
+    # release 描述：优先 GITEA_BODY，其次取 annotated tag 的注释
+    if [ -z "${GITEA_BODY:-}" ]; then
+        GITEA_BODY=$(git -C "$(dirname "$0")/.." tag -l --format='%(contents)' "$VER" 2>/dev/null || true)
+    fi
+    PAYLOAD=$(VER="$VER" BODY="$GITEA_BODY" python3 -c "
+import json, os
+print(json.dumps({
+    'tag_name': os.environ['VER'],
+    'target_commitish': 'main',
+    'name': os.environ['VER'],
+    'body': os.environ.get('BODY') or '',
+    'draft': False,
+    'prerelease': '-' in os.environ['VER'],
+}, ensure_ascii=False))
+")
     RID=$(curl -s -m 30 -u "$AUTH" -X POST -H "Content-Type: application/json" \
-        -d "{\"tag_name\":\"$VER\",\"target_commitish\":\"main\",\"name\":\"$VER\",\"draft\":false,\"prerelease\":false}" \
+        -d "$PAYLOAD" \
         "$API/releases" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
     echo "创建 release $VER (id=$RID)"
 else
