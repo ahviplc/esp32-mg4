@@ -52,9 +52,13 @@ static void wifi_init_ap(void) {
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &cfg));
     ESP_ERROR_CHECK(esp_wifi_start());
 
-    // 显式拉满发射功率（单位 0.25dBm，80 = 20dBm）。
-    // 部分板子默认值偏低，PCB 天线效率差时更明显
-    int8_t txlv = 80;
+    // 发射功率（单位 0.25dBm）。C3 用 8.5dBm 而非满功率 20dBm：
+    // C3 的射频前端与 PCB 天线在满功率下容易不稳定，8.5dBm 足够覆盖近场热点
+#if CONFIG_IDF_TARGET_ESP32C3
+    int8_t txlv = 34;   // 8.5dBm
+#else
+    int8_t txlv = 80;   // 20dBm
+#endif
     esp_err_t terr = esp_wifi_set_max_tx_power(txlv);
     int8_t txnow = 0;
     esp_wifi_get_max_tx_power(&txnow);
