@@ -71,9 +71,11 @@ jobs:
         run: |
           # 三个变体的分体 bin 同名，上传到同一个 release 会互相覆盖，
           # 所以 release 附件只放三个 full 镜像，校验和合并成一份
-          sha256sum dist/esp32-mg4-full.bin \
-                    dist4/esp32-mg4-full-4mb.bin \
-                    dist-c3/esp32-mg4-full-c3.bin > dist/SHA256SUMS
+          # 分别进各自目录算，SHA256SUMS 里只留文件名（带目录前缀的话
+          # 用户下载到同一目录后 shasum -c 会找不到文件）
+          (cd dist    && sha256sum esp32-mg4-full.bin)      > dist/SHA256SUMS
+          (cd dist4   && sha256sum esp32-mg4-full-4mb.bin) >> dist/SHA256SUMS
+          (cd dist-c3 && sha256sum esp32-mg4-full-c3.bin)  >> dist/SHA256SUMS
           cat dist/SHA256SUMS
 
       - name: Release
